@@ -1,0 +1,234 @@
+<!--#
+ Страница настроек модуля: ключ устройства, счётчики, состояние
+#-->
+
+<div class="row" style="margin-right: -15px;margin-left: -15px;">
+	<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+
+		[#if SAVED#]
+		<div class="alert alert-success">Настройки сохранены</div>
+		[#endif SAVED#]
+
+		[#if SENT#]
+		<div class="alert [#SENT_CLASS#]">[#SENT_TEXT#]</div>
+		[#endif SENT#]
+
+		[#if NO_KEY#]
+		<div class="alert alert-warning">
+			Укажите ключ устройства. Получить его можно в личном кабинете
+			<a href="https://waterius.ru" target="_blank">waterius.ru</a>:
+			<b>Устройства → Добавить → Умный дом</b>. Ключ показывается один раз при создании устройства.
+			<a href="https://wiki.waterius.ru/4716/22697" target="_blank">Инструкция</a>.
+		</div>
+		[#endif NO_KEY#]
+
+		<form action="?" method="post" name="frmWaterius" class="form-horizontal"
+			  style="border: 1px solid #f2f2f2;padding: 10px;border-radius: 5px;">
+
+			<h4 style="margin-top: 0;">Устройство в облаке</h4>
+
+			<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+				<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Ключ устройства: <font color="red">*</font></label>
+				<div class="col-lg-10 col-md-8">
+					<input type="text" class="form-control" name="device_key" value="[#DEVICE_KEY#]" autocomplete="off">
+					<span class="help-block">Личный кабинет waterius.ru → Устройства → Добавить → Умный дом</span>
+				</div>
+			</div>
+
+			<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+				<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Название в кабинете:</label>
+				<div class="col-lg-10 col-md-8">
+					<input type="text" class="form-control" name="device_name" value="[#DEVICE_NAME#]">
+					<span class="help-block">Так устройство будет называться в личном кабинете waterius.ru</span>
+				</div>
+			</div>
+
+			<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+				<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Отправка:</label>
+				<div class="col-lg-10 col-md-8">
+					<p class="form-control-static">
+						ежедневно в [#SEND_TIME_UTC#] UTC (по времени сервера — [#SEND_TIME_LOCAL#])
+					</p>
+				</div>
+			</div>
+
+			<hr>
+			<h4>Счётчики</h4>
+			<p class="help-block">
+				Выберите объект и свойство, где хранятся показания. Значение должно быть числом
+				(например, 12345.6). Ненужные строки оставьте с типом «Не используется».
+			</p>
+
+			<!-- счётчик 1 -->
+			<div class="panel panel-default">
+				<div class="panel-body">
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Название:</label>
+						<div class="col-lg-10 col-md-8">
+							<input type="text" class="form-control" name="title0" value="[#CH0_TITLE#]">
+						</div>
+					</div>
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Тип счётчика:</label>
+						<div class="col-lg-10 col-md-8">
+							<select name="data_type0" class="form-control">[#CH0_TYPES#]</select>
+						</div>
+					</div>
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Объект:</label>
+						<div class="col-lg-10 col-md-8">
+							<input type="text" class="form-control" name="object0" id="object0" value="[#CH0_OBJECT#]">
+						</div>
+					</div>
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Свойство:</label>
+						<div class="col-lg-10 col-md-8">
+							<input type="text" class="form-control" name="property0" id="property0" value="[#CH0_PROPERTY#]">
+						</div>
+					</div>
+					[#module name="linkedobject" object_field="object0" property_field="property0" width="100%"#]
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Серийный номер:</label>
+						<div class="col-lg-10 col-md-8">
+							<input type="text" class="form-control" name="serial0" value="[#CH0_SERIAL#]" maxlength="15">
+						</div>
+					</div>
+					[#if CH0_USED#]
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Текущее значение:</label>
+						<div class="col-lg-10 col-md-8">
+							<p class="form-control-static"><b>[#CH0_VALUE#]</b></p>
+						</div>
+					</div>
+					[#endif CH0_USED#]
+				</div>
+			</div>
+
+			<!-- счётчик 2 -->
+			<div class="panel panel-default">
+				<div class="panel-body">
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Название:</label>
+						<div class="col-lg-10 col-md-8">
+							<input type="text" class="form-control" name="title1" value="[#CH1_TITLE#]">
+						</div>
+					</div>
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Тип счётчика:</label>
+						<div class="col-lg-10 col-md-8">
+							<select name="data_type1" class="form-control">[#CH1_TYPES#]</select>
+						</div>
+					</div>
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Объект:</label>
+						<div class="col-lg-10 col-md-8">
+							<input type="text" class="form-control" name="object1" id="object1" value="[#CH1_OBJECT#]">
+						</div>
+					</div>
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Свойство:</label>
+						<div class="col-lg-10 col-md-8">
+							<input type="text" class="form-control" name="property1" id="property1" value="[#CH1_PROPERTY#]">
+						</div>
+					</div>
+					[#module name="linkedobject" object_field="object1" property_field="property1" width="100%"#]
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Серийный номер:</label>
+						<div class="col-lg-10 col-md-8">
+							<input type="text" class="form-control" name="serial1" value="[#CH1_SERIAL#]" maxlength="15">
+						</div>
+					</div>
+					[#if CH1_USED#]
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Текущее значение:</label>
+						<div class="col-lg-10 col-md-8">
+							<p class="form-control-static"><b>[#CH1_VALUE#]</b></p>
+						</div>
+					</div>
+					[#endif CH1_USED#]
+				</div>
+			</div>
+
+			<!-- счётчик 3 -->
+			<div class="panel panel-default">
+				<div class="panel-body">
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Название:</label>
+						<div class="col-lg-10 col-md-8">
+							<input type="text" class="form-control" name="title2" value="[#CH2_TITLE#]">
+						</div>
+					</div>
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Тип счётчика:</label>
+						<div class="col-lg-10 col-md-8">
+							<select name="data_type2" class="form-control">[#CH2_TYPES#]</select>
+						</div>
+					</div>
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Объект:</label>
+						<div class="col-lg-10 col-md-8">
+							<input type="text" class="form-control" name="object2" id="object2" value="[#CH2_OBJECT#]">
+						</div>
+					</div>
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Свойство:</label>
+						<div class="col-lg-10 col-md-8">
+							<input type="text" class="form-control" name="property2" id="property2" value="[#CH2_PROPERTY#]">
+						</div>
+					</div>
+					[#module name="linkedobject" object_field="object2" property_field="property2" width="100%"#]
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Серийный номер:</label>
+						<div class="col-lg-10 col-md-8">
+							<input type="text" class="form-control" name="serial2" value="[#CH2_SERIAL#]" maxlength="15">
+						</div>
+					</div>
+					[#if CH2_USED#]
+					<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+						<label class="col-lg-2 col-md-4" style="max-width: 240px;float: left;padding: 5px 10px 0px 0px;text-align: right;">Текущее значение:</label>
+						<div class="col-lg-10 col-md-8">
+							<p class="form-control-static"><b>[#CH2_VALUE#]</b></p>
+						</div>
+					</div>
+					[#endif CH2_USED#]
+				</div>
+			</div>
+
+			<div class="form-group" style="margin-right: 0px;margin-left: 0px;">
+				<div class="col-lg-12">
+					<button type="submit" name="waterius_op" value="save" class="btn btn-primary">Сохранить</button>
+					<button type="submit" name="waterius_op" value="send" class="btn btn-default">Сохранить и отправить сейчас</button>
+				</div>
+			</div>
+		</form>
+
+		<div class="panel panel-default" style="margin-top: 15px;">
+			<div class="panel-heading">Состояние</div>
+			<div class="panel-body">
+				[#if LAST_SENT#]
+				<p>
+					Последняя отправка: <b>[#LAST_SENT#]</b><br>
+					Результат: <span class="label [#LAST_LABEL#]">[#LAST_STATUS#]</span>
+				</p>
+				[#if LAST_RESPONSE#]
+				<p>Ответ облака: <code>[#LAST_RESPONSE#]</code></p>
+				[#endif LAST_RESPONSE#]
+				[#if LAST_PAYLOAD#]
+				<p>
+					<a href="#" onclick="$('#waterius_payload').toggle();return false;">Показать отправленные данные</a>
+				</p>
+				<pre id="waterius_payload" style="display:none;">[#LAST_PAYLOAD#]</pre>
+				[#endif LAST_PAYLOAD#]
+				[#endif LAST_SENT#]
+				[#if NEVER_SENT#]
+				<p>Показания ещё не отправлялись.</p>
+				[#endif NEVER_SENT#]
+				<p class="help-block">
+					Показания уходят раз в сутки. Отправку можно вызвать из сценария:
+					<code>callMethod('WateriusCloud.Send');</code>
+				</p>
+			</div>
+		</div>
+
+	</div>
+</div>

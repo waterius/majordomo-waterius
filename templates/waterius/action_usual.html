@@ -1,0 +1,12 @@
+<!--#
+ Компактный вид: состояние последней отправки
+#-->
+
+<div class="waterius-status">
+	[#if LAST_SENT#]
+		Ватериус: последняя отправка [#LAST_SENT#] — [#LAST_STATUS#]
+	[#endif LAST_SENT#]
+	[#if NEVER_SENT#]
+		Ватериус: показания ещё не отправлялись
+	[#endif NEVER_SENT#]
+</div>

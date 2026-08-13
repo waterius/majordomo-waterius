@@ -18,6 +18,37 @@ if (!defined('WATERIUS_OBJECT')) {
     define('WATERIUS_OBJECT', 'WateriusCloud');
 }
 
+if (!function_exists('waterius_report_fatal_error')) {
+    /**
+     * Записывает в журнал фатальную ошибку, которую не поймать через try/catch
+     * (исчерпание памяти, превышение времени выполнения).
+     *
+     * Регистрируется как shutdown-функция при создании модуля. Без неё такая
+     * ошибка при выключенном display_errors оставляет пустую страницу без следов.
+     *
+     * @return void
+     */
+    function waterius_report_fatal_error()
+    {
+        $error = error_get_last();
+        if (!$error || !in_array($error['type'], array(E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR))) {
+            return;
+        }
+
+        $text = $error['message'] . ' (' . $error['file'] . ':' . $error['line'] . ')';
+        if (function_exists('DebMes')) {
+            DebMes('Фатальная ошибка: ' . $text, 'waterius');
+        }
+
+        // На страницу выводим, только если ошибка в файлах модуля: чужие поломки
+        // не наше дело, а подписывать их своим именем — вводить в заблуждение.
+        if (strpos($error['file'], 'waterius') !== false) {
+            echo '<div class="alert alert-danger"><b>Ошибка модуля «Ватериус»</b><br>'
+                . htmlspecialchars($text) . '</div>';
+        }
+    }
+}
+
 class waterius extends module
 {
     /**
@@ -35,6 +66,12 @@ class waterius extends module
         $this->name = "waterius";
         $this->title = "Ватериус";
         $this->module_category = "<#LANG_SECTION_DEVICES#>";
+
+        if (!defined('WATERIUS_FATAL_HANDLER')) {
+            define('WATERIUS_FATAL_HANDLER', 1);
+            register_shutdown_function('waterius_report_fatal_error');
+        }
+
         $this->checkInstalled();
     }
 
@@ -97,29 +134,59 @@ class waterius extends module
      */
     function run()
     {
-        $out = array();
+        // Ошибку внутри модуля ловим сами: иначе при выключенном display_errors
+        // пользователь видит пустую страницу и не знает, что случилось.
+        try {
+            $out = array();
 
-        if ($this->action == 'admin') {
-            $this->admin($out);
-        } else {
-            $this->usual($out);
+            if ($this->action == 'admin') {
+                $this->admin($out);
+            } else {
+                $this->usual($out);
+            }
+
+            if (isset($this->owner->action)) {
+                $out['PARENT_ACTION'] = $this->owner->action;
+            }
+            if (isset($this->owner->name)) {
+                $out['PARENT_NAME'] = $this->owner->name;
+            }
+
+            $out['VIEW_MODE'] = $this->view_mode;
+            $out['EDIT_MODE'] = $this->edit_mode;
+            $out['MODE'] = $this->mode;
+            $out['ACTION'] = $this->action;
+
+            $this->data = $out;
+            $p = new parser(DIR_TEMPLATES . $this->name . "/" . $this->name . ".html", $this->data, $this);
+            $this->result = $p->result;
+        } catch (Throwable $error) {
+            $this->result = $this->reportFailure($error);
         }
+    }
 
-        if (isset($this->owner->action)) {
-            $out['PARENT_ACTION'] = $this->owner->action;
-        }
-        if (isset($this->owner->name)) {
-            $out['PARENT_NAME'] = $this->owner->name;
-        }
+    /**
+     * Пишет ошибку модуля в лог и возвращает сообщение для страницы.
+     *
+     * @param Throwable $error пойманная ошибка
+     * @return string HTML для вывода вместо страницы модуля
+     * @access public
+     */
+    function reportFailure($error)
+    {
+        $where = $error->getFile() . ':' . $error->getLine();
+        $message = $error->getMessage();
 
-        $out['VIEW_MODE'] = $this->view_mode;
-        $out['EDIT_MODE'] = $this->edit_mode;
-        $out['MODE'] = $this->mode;
-        $out['ACTION'] = $this->action;
+        DebMes('Ошибка модуля: ' . $message . ' (' . $where . ')' . "\n" . $error->getTraceAsString(), 'waterius');
 
-        $this->data = $out;
-        $p = new parser(DIR_TEMPLATES . $this->name . "/" . $this->name . ".html", $this->data, $this);
-        $this->result = $p->result;
+        return '<div class="alert alert-danger">'
+            . '<b>Ошибка модуля «Ватериус»</b><br>'
+            . htmlspecialchars($message) . '<br>'
+            . '<small>' . htmlspecialchars($where) . '</small><br><br>'
+            . 'Подробности с трассировкой — в журнале MajorDoMo, метка <code>waterius</code> '
+            . '(файлы <code>cms/debmes/</code>). Сообщите об ошибке: '
+            . '<a href="https://github.com/waterius/majordomo-waterius/issues" target="_blank">issues</a>.'
+            . '</div>';
     }
 
     /**

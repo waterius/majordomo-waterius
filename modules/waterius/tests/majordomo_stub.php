@@ -70,6 +70,21 @@ class module
     }
 }
 
+/**
+ * Заглушка шаблонизатора: реальный parser разбирает jTemplate-шаблон,
+ * нам достаточно знать, что модуль дошёл до рендера существующего файла.
+ */
+class parser
+{
+    public $result;
+
+    public function __construct($template, &$data, $owner = '')
+    {
+        $GLOBALS['stub']['rendered'] = $template;
+        $this->result = is_file($template) ? 'РЕНДЕР ' . basename($template) : '';
+    }
+}
+
 function gr($var_name, $type = 'trim')
 {
     $value = isset($_REQUEST[$var_name]) ? $_REQUEST[$var_name] : '';

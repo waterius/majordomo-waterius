@@ -349,5 +349,41 @@ for ($i = 0; $i < WATERIUS_TOTAL_CHANNELS; $i++) {
         strpos($template, 'id="property' . $i . '"') !== false);
 }
 
+echo "\nОшибки не молчат\n";
+
+// Сломанный модуль: admin() падает так же, как упал бы при ошибке в ядре.
+class waterius_broken extends waterius
+{
+    function admin(&$out)
+    {
+        throw new Exception('тестовая поломка');
+    }
+}
+
+stub_reset();
+$GLOBALS['stub']['tables']['classes'][] = array('ID' => 100, 'TITLE' => 'timer', 'PARENT_ID' => 0);
+$module = new waterius_broken();
+$module->action = 'admin';
+$module->run();
+
+check('страница не остаётся пустой', trim($module->result) !== '');
+check('на странице видно текст ошибки', strpos($module->result, 'тестовая поломка') !== false);
+check('на странице видно файл и строку', strpos($module->result, 'module.php:') !== false);
+check('ошибка попала в журнал', count($GLOBALS['stub']['log']) === 1);
+is_same('журнал пишется в свой канал', $GLOBALS['stub']['log'][0]['level'], 'waterius');
+check('в журнале есть трассировка', strpos($GLOBALS['stub']['log'][0]['message'], '#0') !== false);
+
+// Исправный модуль доходит до шаблона и ничего не пишет в журнал ошибок.
+stub_reset();
+$GLOBALS['stub']['tables']['classes'][] = array('ID' => 100, 'TITLE' => 'timer', 'PARENT_ID' => 0);
+$module = new waterius();
+$module->action = 'admin';
+$module->run();
+
+check('исправный модуль отрисовал шаблон', strpos($module->result, 'РЕНДЕР waterius.html') !== false);
+is_same('шаблон берётся из своей папки',
+    basename(dirname($GLOBALS['stub']['rendered'])), 'waterius');
+is_same('журнал ошибок пуст', count($GLOBALS['stub']['log']), 0);
+
 echo "\nИтого: пройдено $passed, провалено $failed\n";
 exit($failed > 0 ? 1 : 0);

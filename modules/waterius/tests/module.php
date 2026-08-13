@@ -1,13 +1,13 @@
 <?php
 /**
- * Тесты класса модуля на заглушках MajorDoMo. Запуск: php tests/module.php
+ * Тесты класса модуля на заглушках MajorDoMo. Запуск: php modules/waterius/tests/module.php
  *
  * Проверяется то, что нельзя увидеть в чистых функциях: сохранение формы,
  * чтение показаний из свойств объектов, расписание и отметка «отправлено сегодня».
  */
 
 require_once(dirname(__FILE__) . '/majordomo_stub.php');
-require_once(dirname(__FILE__) . '/../modules/waterius/waterius.class.php');
+require_once(dirname(__FILE__) . '/../waterius.class.php');
 
 $failed = 0;
 $passed = 0;
@@ -308,7 +308,7 @@ $known = array('ACTION', 'MODE', 'VIEW_MODE', 'EDIT_MODE', 'PARENT_ACTION', 'PAR
 $available = array_merge(array_keys($page), array_keys($after_send), array_keys($fresh), $known);
 
 foreach (array('waterius.html', 'action_admin.html', 'action_usual.html') as $file) {
-    $template = file_get_contents(dirname(__FILE__) . '/../templates/waterius/' . $file);
+    $template = file_get_contents(dirname(__FILE__) . '/../../../templates/waterius/' . $file);
     check('шаблон ' . $file . ' на месте', $template !== false);
 
     preg_match_all('/\[#([A-Z][A-Z0-9_]*)#\]/', $template, $variables);
@@ -321,7 +321,7 @@ foreach (array('waterius.html', 'action_admin.html', 'action_usual.html') as $fi
 }
 
 // Обратная проверка: поля формы, которые читает saveFormData, должны быть в шаблоне.
-$template = file_get_contents(dirname(__FILE__) . '/../templates/waterius/action_admin.html');
+$template = file_get_contents(dirname(__FILE__) . '/../../../templates/waterius/action_admin.html');
 $fields = array('device_key', 'device_name', 'waterius_op');
 for ($i = 0; $i < WATERIUS_TOTAL_CHANNELS; $i++) {
     $fields[] = 'title' . $i;

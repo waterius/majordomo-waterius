@@ -1,11 +1,11 @@
 <?php
 /**
- * Тесты чистых функций модуля. Запуск: php tests/run.php
+ * Тесты чистых функций модуля. Запуск: php modules/waterius/tests/run.php
  *
  * MajorDoMo и база данных не нужны — проверяется только waterius_api.php.
  */
 
-require_once(dirname(__FILE__) . '/../modules/waterius/waterius_api.php');
+require_once(dirname(__FILE__) . '/../waterius_api.php');
 
 $failed = 0;
 $passed = 0;

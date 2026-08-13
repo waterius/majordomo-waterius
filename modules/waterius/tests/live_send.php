@@ -2,7 +2,7 @@
 /**
  * Живая отправка показаний в облако — без MajorDoMo.
  *
- *   php tests/live_send.php <ключ устройства> <показания> [тип счётчика] [серийный номер]
+ *   php modules/waterius/tests/live_send.php <ключ устройства> <показания> [тип счётчика] [серийный номер]
  *
  * Тип счётчика по умолчанию 2 (электричество). Ключ берётся в личном кабинете
  * waterius.ru: Устройства → Добавить → Умный дом.
@@ -13,10 +13,10 @@
  *   ключ короче 4  → HTTP 400 Incorrect fields: key
  */
 
-require_once(dirname(__FILE__) . '/../modules/waterius/waterius_api.php');
+require_once(dirname(__FILE__) . '/../waterius_api.php');
 
 if ($argc < 3) {
-    echo "Использование: php tests/live_send.php <ключ> <показания> [тип] [серийный номер]\n";
+    echo "Использование: php modules/waterius/tests/live_send.php <ключ> <показания> [тип] [серийный номер]\n";
     exit(2);
 }
 

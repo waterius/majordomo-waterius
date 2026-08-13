@@ -46,7 +46,9 @@
 
 ### Из маркета дополнений
 
-**Панель управления → Система → Маркет дополнений**, найдите «Ватериус» и нажмите «Добавить».
+Модуль ещё не опубликован в маркете — пока ставьте из архива. После публикации установка
+будет такой: **Панель управления → Система → Маркет дополнений**, найти «Ватериус»
+и нажать «Добавить».
 
 ## Получение ключа устройства
 
@@ -178,14 +180,25 @@ callMethod('WateriusCloud.Send');
 ## Разработка
 
 ```
-modules/waterius/waterius_api.php     сборка запроса, расписание, HTTP — без зависимостей от MajorDoMo
-modules/waterius/waterius.class.php   модуль: страница настроек, объект, отправка
-templates/waterius/                   шаблоны страницы
-tests/run.php                         тесты чистых функций:      php tests/run.php
-tests/module.php                      тесты модуля на заглушках: php tests/module.php
-tests/majordomo_stub.php              заглушки MajorDoMo для тестов
-tests/live_send.php                   живая отправка:            php tests/live_send.php <ключ> <показания>
+modules/waterius/waterius_api.php         сборка запроса, расписание, HTTP — без зависимостей от MajorDoMo
+modules/waterius/waterius.class.php       модуль: страница настроек, объект, отправка
+modules/waterius/tests/run.php            тесты чистых функций
+modules/waterius/tests/module.php         тесты модуля на заглушках
+modules/waterius/tests/majordomo_stub.php заглушки MajorDoMo для тестов
+modules/waterius/tests/live_send.php      живая отправка в облако
+templates/waterius/                       шаблоны страницы
+img/modules/waterius.png                  иконка модуля
 ```
+
+```shell
+php modules/waterius/tests/run.php
+php modules/waterius/tests/module.php
+php modules/waterius/tests/live_send.php <ключ> 1234.5
+```
+
+Пакет устанавливается копированием его содержимого в корень MajorDoMo, поэтому всё,
+что относится к модулю, лежит внутри `modules/waterius/`, `templates/waterius/`
+и `img/modules/` — включая тесты. Новые файлы добавляйте туда же, а не в корень.
 
 Тесты не требуют ни MajorDoMo, ни базы данных, ни сети — проверены на PHP 7.4 и 8.2.
 
@@ -197,6 +210,17 @@ tests/live_send.php                   живая отправка:            ph
 Модуль шлёт `POST https://uc.waterius.ru` — тот же протокол «умного дома», что у WirenBoard,
 SprutHub и Home Assistant. Описание полей:
 [Export.md](https://github.com/dontsovcmc/waterius/blob/master/Export.md).
+
+### Публикация в маркете
+
+Каталог маркета ведётся на [MajorDoMo Connect](https://connect.smartliving.ru): раздел
+**«Мои дополнения» → «Добавить»**, поля — категория, название («Ватериус»), системное имя
+(`waterius`), описание на русском и английском, сайт поддержки, ссылка на пакет
+`https://github.com/waterius/majordomo-waterius/archive/master.tar.gz`, иконка и скриншоты.
+В каталоге модуль появляется после модерации.
+
+Версией маркет считает дату последнего коммита в `master` — он читает `commits/master.atom`.
+Поэтому ветку `master` переименовывать нельзя: обновление у пользователей сломается.
 
 ## Поддержка
 

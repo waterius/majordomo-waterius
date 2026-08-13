@@ -2,15 +2,15 @@
 /**
  * Минимальные заглушки MajorDoMo: базовый класс модуля, обёртки SQL, свойства объектов.
  *
- * Нужны только для тестов (tests/module.php) — позволяют прогонять waterius.class.php
+ * Нужны только для тестов (modules/waterius/tests/module.php) — позволяют прогонять waterius.class.php
  * без установленной системы и без базы данных.
  */
 
 if (!defined('DIR_MODULES')) {
-    define('DIR_MODULES', dirname(__FILE__) . '/../modules/');
+    define('DIR_MODULES', dirname(__FILE__) . '/../../');
 }
 if (!defined('DIR_TEMPLATES')) {
-    define('DIR_TEMPLATES', dirname(__FILE__) . '/../templates/');
+    define('DIR_TEMPLATES', dirname(__FILE__) . '/../../../templates/');
 }
 
 // Состояние «системы»: значения свойств, таблицы, лог, подписки.

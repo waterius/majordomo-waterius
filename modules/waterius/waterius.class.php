@@ -556,11 +556,13 @@ class waterius extends module
         foreach ($properties as $title => $description) {
             $property = SQLSelectOne("SELECT * FROM properties WHERE CLASS_ID='" . (int)$class['ID'] . "' AND TITLE='" . DBSafe($title) . "'");
             if (!isset($property['ID'])) {
-                SQLInsert('properties', array(
+                // SQLInsert принимает запись по ссылке — передавать литерал массива нельзя
+                $property = array(
                     'TITLE' => $title,
                     'CLASS_ID' => $class['ID'],
                     'DESCRIPTION' => $description,
-                ));
+                );
+                SQLInsert('properties', $property);
             }
         }
 
@@ -595,11 +597,12 @@ class waterius extends module
 
         $object = SQLSelectOne("SELECT * FROM objects WHERE TITLE='" . DBSafe(WATERIUS_OBJECT) . "'");
         if (!isset($object['ID'])) {
-            SQLInsert('objects', array(
+            $object = array(
                 'TITLE' => WATERIUS_OBJECT,
                 'CLASS_ID' => $class['ID'],
                 'DESCRIPTION' => 'Ватериус: отправка показаний в облако',
-            ));
+            );
+            SQLInsert('objects', $object);
         }
     }
 

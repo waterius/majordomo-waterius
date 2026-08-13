@@ -65,8 +65,8 @@ stub_reset();
 $_REQUEST = array(
     'device_key' => '  ' . $key . '  ',
     'device_name' => 'Дача',
-    'title0' => 'День', 'object0' => 'Electro', 'property0' => 't1', 'data_type0' => '2', 'serial0' => '111',
-    'title1' => 'Ночь', 'object1' => 'Electro', 'property1' => 't2', 'data_type1' => '2', 'serial1' => '',
+    'title0' => 'День', 'object0' => 'Electro', 'property0' => 't1', 'data_type0' => '5', 'serial0' => '111',
+    'title1' => 'Ночь', 'object1' => 'Electro', 'property1' => 't2', 'data_type1' => '6', 'serial1' => '',
     'title2' => 'Резерв', 'object2' => '', 'property2' => '', 'data_type2' => '-1', 'serial2' => '',
 );
 $module = make_module();
@@ -77,7 +77,7 @@ $module->saveFormData();
 $config = $GLOBALS['stub']['config'];
 is_same('ключ сохранён без пробелов', $config['KEY'], $key);
 is_same('название устройства сохранено', $config['NAME'], 'Дача');
-is_same('тип первого счётчика', $config['CHANNELS'][0]['DATA_TYPE'], 2);
+is_same('тарифная зона сохранена как есть', $config['CHANNELS'][0]['DATA_TYPE'], 5);
 is_same('свойство второго счётчика', $config['CHANNELS'][1]['PROPERTY'], 't2');
 is_same('третий слот выключен', $config['CHANNELS'][2]['DATA_TYPE'], WATERIUS_TYPE_UNUSED);
 
@@ -93,8 +93,8 @@ $GLOBALS['stub']['config'] = array(
     'KEY' => $key,
     'NAME' => 'Дача',
     'CHANNELS' => array(
-        array('TITLE' => 'День', 'OBJECT' => 'Electro', 'PROPERTY' => 't1', 'DATA_TYPE' => 2, 'SERIAL' => '111'),
-        array('TITLE' => 'Ночь', 'OBJECT' => 'Electro', 'PROPERTY' => 't2', 'DATA_TYPE' => 2, 'SERIAL' => ''),
+        array('TITLE' => 'День', 'OBJECT' => 'Electro', 'PROPERTY' => 't1', 'DATA_TYPE' => 5, 'SERIAL' => '111'),
+        array('TITLE' => 'Ночь', 'OBJECT' => 'Electro', 'PROPERTY' => 't2', 'DATA_TYPE' => 6, 'SERIAL' => ''),
         array('TITLE' => 'Вода', 'OBJECT' => 'Water', 'PROPERTY' => 'cold', 'DATA_TYPE' => WATERIUS_TYPE_UNUSED, 'SERIAL' => ''),
     ),
 );
@@ -113,6 +113,8 @@ is_same('показания первого тарифа', $payload['ch0'], 12345
 is_same('показания второго тарифа', (float)$payload['ch1'], 777.0);
 check('выключенный слот не отправлен', !isset($payload['ch2']));
 is_same('имя устройства ушло', $payload['name'], 'Дача');
+is_same('тариф «день» ушёл своим кодом', $payload['data_type0'], 5);
+is_same('тариф «ночь» ушёл своим кодом', $payload['data_type1'], 6);
 is_same('свойство объекта обновилось', getGlobal('WateriusCloud.Ch0'), 12345.6);
 is_same('статус записан в объект', getGlobal('WateriusCloud.LastStatus'), 'Показания приняты облаком');
 check('запись в лог сделана', count($GLOBALS['stub']['log']) === 1);
@@ -263,8 +265,8 @@ $GLOBALS['stub']['config'] = array(
     'KEY' => $key,
     'NAME' => 'Дача',
     'CHANNELS' => array(
-        array('TITLE' => 'День', 'OBJECT' => 'Electro', 'PROPERTY' => 't1', 'DATA_TYPE' => 2, 'SERIAL' => '111'),
-        array('TITLE' => 'Ночь', 'OBJECT' => 'Electro', 'PROPERTY' => 't2', 'DATA_TYPE' => 2, 'SERIAL' => ''),
+        array('TITLE' => 'День', 'OBJECT' => 'Electro', 'PROPERTY' => 't1', 'DATA_TYPE' => 5, 'SERIAL' => '111'),
+        array('TITLE' => 'Ночь', 'OBJECT' => 'Electro', 'PROPERTY' => 't2', 'DATA_TYPE' => 6, 'SERIAL' => ''),
         array('TITLE' => 'Резерв', 'OBJECT' => '', 'PROPERTY' => '', 'DATA_TYPE' => WATERIUS_TYPE_UNUSED, 'SERIAL' => ''),
     ),
     'LAST_SENT' => '2026-08-12 15:03:11',

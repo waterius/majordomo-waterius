@@ -189,7 +189,9 @@ function SQLSelect($query)
     return $result;
 }
 
-function SQLInsert($table, $record)
+// Сигнатура повторяет ядро (lib/sqlFunctions.class.php): запись принимается
+// по ссылке, поэтому передать литерал массива нельзя — на этом модуль уже падал.
+function SQLInsert($table, &$record)
 {
     $record['ID'] = $GLOBALS['stub']['next_id']++;
     if (!isset($GLOBALS['stub']['tables'][$table])) {
@@ -199,7 +201,7 @@ function SQLInsert($table, $record)
     return $record['ID'];
 }
 
-function SQLUpdate($table, $record)
+function SQLUpdate($table, $record, $ndx = 'ID')
 {
     foreach ($GLOBALS['stub']['tables'][$table] as $index => $row) {
         if ((int)$row['ID'] === (int)$record['ID']) {
@@ -209,7 +211,7 @@ function SQLUpdate($table, $record)
     }
 }
 
-function SQLExec($query)
+function SQLExec($query, $ignore_errors = false)
 {
     if (!preg_match('/DELETE\s+FROM\s+(\w+)/i', $query, $m)) {
         return;

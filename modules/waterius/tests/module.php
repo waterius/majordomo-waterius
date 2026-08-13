@@ -385,5 +385,21 @@ is_same('шаблон берётся из своей папки',
     basename(dirname($GLOBALS['stub']['rendered'])), 'waterius');
 is_same('журнал ошибок пуст', count($GLOBALS['stub']['log']), 0);
 
+echo "\nСовместимость с ядром\n";
+
+// SQLInsert в ядре принимает запись по ссылке (lib/sqlFunctions.class.php):
+// литерал массива вторым аргументом — фатальная ошибка на живой системе.
+$source = file_get_contents(dirname(__FILE__) . '/../waterius.class.php');
+preg_match_all('/SQLInsert\s*\(\s*[^,]+,\s*([^\s,)]+)/', $source, $inserts);
+$by_value = array();
+foreach ($inserts[1] as $argument) {
+    if (substr($argument, 0, 1) !== '$') {
+        $by_value[] = $argument;
+    }
+}
+check('второй аргумент SQLInsert везде переменная', count($by_value) === 0,
+    'передаётся значением: ' . implode(', ', $by_value));
+check('вызовы SQLInsert вообще найдены', count($inserts[1]) > 0);
+
 echo "\nИтого: пройдено $passed, провалено $failed\n";
 exit($failed > 0 ? 1 : 0);
